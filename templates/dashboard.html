@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+
+{% block title %}لوحة التحكم - نظام القناة{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="page-header">
+        <h1>لوحة التحكم</h1>
+        <p>مرحباً {{ session.user_name }} - {{ session.user_role }}</p>
+    </div>
+
+    <!-- Statistics Cards -->
+    <div class="stats-grid">
+        {% if session.user_role in ['admin', 'manager'] %}
+        <div class="stat-card stat-card-red">
+            <div class="stat-icon">👥</div>
+            <div class="stat-content">
+                <h3>{{ stats.active_staff or 0 }}</h3>
+                <p>موظف نشط</p>
+            </div>
+        </div>
+        {% endif %}
+
+        <div class="stat-card stat-card-blue">
+            <div class="stat-icon">📋</div>
+            <div class="stat-content">
+                <h3>{{ stats.active_missions or 0 }}</h3>
+                <p>مهمة نشطة</p>
+            </div>
+        </div>
+
+        {% if session.user_role == 'staff' %}
+        <div class="stat-card stat-card-green">
+            <div class="stat-icon">✅</div>
+            <div class="stat-content">
+                <h3>{{ stats.my_missions or 0 }}</h3>
+                <p>مهامي اليوم</p>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="quick-actions">
+        <h2>الإجراءات السريعة</h2>
+        <div class="actions-grid">
+            {% if session.user_role in ['admin', 'manager'] %}
+            <a href="{{ url_for('staff_list') }}" class="action-card">
+                <span class="action-icon">👥</span>
+                <h3>إدارة الطاقم</h3>
+                <p>إضافة وتعديل الموظفين</p>
+            </a>
+            {% endif %}
+
+            <a href="{{ url_for('attendance_list') }}" class="action-card">
+                <span class="action-icon">✅</span>
+                <h3>الحضور والغيابات</h3>
+                <p>تسجيل الحضور</p>
+            </a>
+
+            <a href="{{ url_for('missions_list') }}" class="action-card">
+                <span class="action-icon">📋</span>
+                <h3>المهام</h3>
+                <p>جدول المهام</p>
+            </a>
+
+            <a href="{{ url_for('equipment_list') }}" class="action-card">
+                <span class="action-icon">🎥</span>
+                <h3>المعدات</h3>
+                <p>إدارة المعدات</p>
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+
+{% block title %}إدارة الطاقم - نظام القناة{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="page-header">
+        <h1>👥 إدارة الطاقم والموظفين</h1>
+        <a href="{{ url_for('add_staff') }}" class="btn btn-primary">+ إضافة موظف جديد</a>
+    </div>
+
+    <div class="table-container">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>الاسم</th>
+                    <th>الدور</th>
+                    <th>الهاتف</th>
+                    <th>الحالة</th>
+                    <th>الإجراءات</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for person in staff %}
+                <tr>
+                    <td>{{ person.name }}</td>
+                    <td><span class="badge badge-{{ person.role }}">{{ roles[person.role] }}</span></td>
+                    <td>{{ person.phone or '---' }}</td>
+                    <td>
+                        <span class="status-badge status-{{ person.status }}">
+                            {{ person.status }}
+                        </span>
+                    </td>
+                    <td>
+                        <div class="action-buttons">
+                            <a href="{{ url_for('edit_staff', staff_id=person.id) }}" class="btn-icon btn-edit" title="تعديل">✏️</a>
+                            <form method="POST" 
+                                  action="{{ url_for('delete_staff', staff_id=person.id) }}" 
+                                  style="display: inline;"
+                                  onsubmit="return confirm('هل أنت متأكد من حذف هذا الموظف؟');">
+                                <button type="submit" class="btn-icon btn-delete" title="حذف">🗑️</button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="5" class="text-center">لا يوجد موظفين بعد</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

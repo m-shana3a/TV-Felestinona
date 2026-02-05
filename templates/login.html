@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+
+{% block title %}تسجيل الدخول - نظام القناة{% endblock %}
+
+{% block content %}
+<div class="login-container">
+    <div class="login-box">
+        <div class="login-header">
+            <h1>🎬 مرحباً بك</h1>
+            <p>نظام إدارة القناة الفضائية</p>
+        </div>
+
+        <form method="POST" action="{{ url_for('login') }}" class="login-form">
+            <div class="form-group">
+                <label for="username">اسم المستخدم</label>
+                <input type="text" 
+                       id="username" 
+                       name="username" 
+                       class="form-control" 
+                       required 
+                       placeholder="أدخل اسمك الكامل"
+                       autocomplete="username">
+            </div>
+
+            <div class="form-group">
+                <label for="password">كلمة المرور</label>
+                <input type="password" 
+                       id="password" 
+                       name="password" 
+                       class="form-control" 
+                       required 
+                       placeholder="••••••••"
+                       autocomplete="current-password">
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-block">
+                دخول 🔐
+            </button>
+        </form>
+
+        <div class="login-footer">
+            <p>إذا نسيت كلمة المرور، تواصل مع المدير</p>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+
+{% block title %}المعدات - نظام القناة{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="page-header">
+        <h1>🎥 إدارة المعدات</h1>
+        {% if session.user_role == 'admin' %}
+        <a href="{{ url_for('add_equipment') }}" class="btn btn-primary">+ إضافة معدة</a>
+        {% endif %}
+    </div>
+
+    <div class="equipment-grid">
+        {% for item in equipment %}
+        <div class="equipment-card">
+            <div class="equipment-header">
+                <h3>{{ item.name }}</h3>
+                <span class="badge badge-{{ item.type }}">{{ item.type }}</span>
+            </div>
+            <div class="equipment-body">
+                <p><strong>الكود:</strong> {{ item.code }}</p>
+                <p><strong>الحالة:</strong> <span class="status-badge status-{{ item.status }}">{{ item.status }}</span></p>
+            </div>
+            {% if session.user_role == 'admin' %}
+            <div class="equipment-actions">
+                <form method="POST" action="{{ url_for('delete_equipment', equipment_id=item.id) }}" onsubmit="return confirm('حذف المعدة؟');">
+                    <button type="submit" class="btn btn-danger btn-sm">🗑️ حذف</button>
+                </form>
+            </div>
+            {% endif %}
+        </div>
+        {% else %}
+        <p class="text-center">لا توجد معدات</p>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+.equipment-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 1.5rem;
+    margin-top: 2rem;
+}
+
+.equipment-card {
+    background: var(--bg-card);
+    border-radius: 14px;
+    padding: 1.5rem;
+    border: 1px solid var(--border);
+    transition: transform 0.3s;
+}
+
+.equipment-card:hover {
+    transform: translateY(-4px);
+}
+
+.equipment-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--border);
+}
+
+.equipment-header h3 {
+    font-size: 1.1rem;
+    margin: 0;
+}
+
+.equipment-body p {
+    margin: 0.5rem 0;
+    font-size: 0.95rem;
+}
+
+.equipment-actions {
+    margin-top: 1rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--border);
+}
+
+.btn-sm {
+    padding: 0.5rem 1rem;
+    font-size: 0.85rem;
+}
+
+.btn-danger {
+    background: var(--danger);
+    color: white;
+}
+</style>
+{% endblock %}

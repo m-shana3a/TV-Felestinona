@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+
+{% block title %}إضافة موظف - نظام القناة{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="page-header">
+        <h1>➕ إضافة موظف جديد</h1>
+        <a href="{{ url_for('staff_list') }}" class="btn btn-secondary">← رجوع</a>
+    </div>
+
+    <div class="form-container">
+        <form method="POST" action="{{ url_for('add_staff') }}" class="main-form">
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="name">الاسم الكامل *</label>
+                    <input type="text" 
+                           id="name" 
+                           name="name" 
+                           class="form-control" 
+                           required 
+                           placeholder="أدخل الاسم الكامل بالعربي">
+                    <small class="form-text">سيتم استخدام هذا الاسم كاسم مستخدم للدخول</small>
+                </div>
+
+                <div class="form-group">
+                    <label for="phone">رقم الهاتف</label>
+                    <input type="tel" 
+                           id="phone" 
+                           name="phone" 
+                           class="form-control" 
+                           placeholder="059XXXXXXX">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>الأدوار الوظيفية * (يمكن اختيار أكثر من دور)</label>
+                <div class="checkbox-group">
+                    {% for role_key, role_name in roles.items() %}
+                    <label class="checkbox-label">
+                        <input type="checkbox" name="roles" value="{{ role_key }}">
+                        {{ role_name }}
+                    </label>
+                    {% endfor %}
+                </div>
+                <small class="form-text">مثال: مصور + معد، أو مونتاج + إدارة</small>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">💾 حفظ الموظف</button>
+                <a href="{{ url_for('staff_list') }}" class="btn btn-secondary">إلغاء</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

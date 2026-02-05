@@ -1,0 +1,289 @@
+{% extends "base.html" %}
+
+{% block title %}الحضور والغيابات - نظام القناة{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="page-header">
+        <h1>✅ الحضور والغيابات</h1>
+        {% if session.user_role == 'staff' %}
+        <div class="attendance-actions">
+            <button onclick="checkIn()" class="btn btn-primary" id="checkin-btn">✅ تسجيل حضور</button>
+            <button onclick="checkOut()" class="btn btn-secondary" id="checkout-btn">👋 تسجيل انصراف</button>
+        </div>
+        {% else %}
+        <button onclick="showAbsenceModal()" class="btn btn-primary">❌ تسجيل غياب</button>
+        {% endif %}
+    </div>
+
+    <!-- Today's Summary -->
+    <div class="stats-grid">
+        <div class="stat-card stat-card-green">
+            <div class="stat-icon">✅</div>
+            <div class="stat-content">
+                <h3 id="present-count">0</h3>
+                <p>حاضر اليوم</p>
+            </div>
+        </div>
+        <div class="stat-card stat-card-red">
+            <div class="stat-icon">❌</div>
+            <div class="stat-content">
+                <h3 id="absent-count">0</h3>
+                <p>غائب اليوم</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Attendance Table -->
+    <div class="table-container">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>الموظف</th>
+                    <th>التاريخ</th>
+                    <th>وقت الحضور</th>
+                    <th>وقت الانصراف</th>
+                    <th>الحالة</th>
+                    <th>ملاحظات</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for record in attendance %}
+                <tr>
+                    <td>{{ record.user_name }}</td>
+                    <td>{{ record.date }}</td>
+                    <td>
+                        {% if record.check_in %}
+                        {{ record.check_in.strftime('%I:%M %p') if record.check_in else '---' }}
+                        {% else %}
+                        ---
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if record.check_out %}
+                        {{ record.check_out.strftime('%I:%M %p') if record.check_out else '---' }}
+                        {% else %}
+                        ---
+                        {% endif %}
+                    </td>
+                    <td>
+                        <span class="status-badge status-{{ record.status }}">
+                            {{ record.status }}
+                        </span>
+                    </td>
+                    <td>{{ record.notes or '---' }}</td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="6" class="text-center">لا توجد سجلات</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Absence Modal -->
+{% if session.user_role in ['admin', 'manager'] %}
+<div id="absence-modal" class="modal" style="display: none;">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2>تسجيل غياب موظف</h2>
+            <button onclick="closeAbsenceModal()" class="modal-close">×</button>
+        </div>
+        <form id="absence-form" onsubmit="submitAbsence(event)">
+            <div class="form-group">
+                <label for="staff-select">اختر الموظف</label>
+                <select id="staff-select" class="form-control" required>
+                    <option value="">-- اختر الموظف --</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="absence-date">التاريخ</label>
+                <input type="date" id="absence-date" class="form-control" required>
+            </div>
+            <div class="form-group">
+                <label for="absence-notes">ملاحظات</label>
+                <textarea id="absence-notes" class="form-control" rows="3"></textarea>
+            </div>
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">حفظ</button>
+                <button type="button" onclick="closeAbsenceModal()" class="btn btn-secondary">إلغاء</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endif %}
+
+{% endblock %}
+
+{% block extra_css %}
+<style>
+.attendance-actions {
+    display: flex;
+    gap: 1rem;
+}
+
+.modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.7);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+}
+
+.modal-content {
+    background: var(--bg-card);
+    border-radius: 16px;
+    padding: 2rem;
+    max-width: 500px;
+    width: 90%;
+    max-height: 90vh;
+    overflow-y: auto;
+}
+
+.modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1.5rem;
+}
+
+.modal-close {
+    background: none;
+    border: none;
+    font-size: 2rem;
+    color: var(--text-muted);
+    cursor: pointer;
+}
+
+.status-حاضر {
+    background: rgba(34, 197, 94, 0.2);
+    color: #4ade80;
+}
+
+.status-غائب {
+    background: rgba(239, 68, 68, 0.2);
+    color: #f87171;
+}
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Check In
+async function checkIn() {
+    try {
+        const response = await fetch('/attendance/checkin', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            }
+        });
+        const data = await response.json();
+        
+        if (data.success) {
+            alert(data.message);
+            location.reload();
+        } else {
+            alert(data.message);
+        }
+    } catch (error) {
+        alert('حدث خطأ في تسجيل الحضور');
+    }
+}
+
+// Check Out
+async function checkOut() {
+    try {
+        const response = await fetch('/attendance/checkout', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            }
+        });
+        const data = await response.json();
+        
+        if (data.success) {
+            alert(data.message);
+            location.reload();
+        } else {
+            alert(data.message);
+        }
+    } catch (error) {
+        alert('حدث خطأ في تسجيل الانصراف');
+    }
+}
+
+// Show Absence Modal
+function showAbsenceModal() {
+    document.getElementById('absence-modal').style.display = 'flex';
+    loadStaffList();
+}
+
+// Close Absence Modal
+function closeAbsenceModal() {
+    document.getElementById('absence-modal').style.display = 'none';
+}
+
+// Load Staff List
+async function loadStaffList() {
+    // هنا لازم تجيب قائمة الموظفين من API
+    // مؤقتاً بنستخدم قائمة ثابتة
+    const select = document.getElementById('staff-select');
+    select.innerHTML = '<option value="">-- اختر الموظف --</option>';
+    // يجب إضافة API endpoint لجلب الموظفين
+}
+
+// Submit Absence
+async function submitAbsence(event) {
+    event.preventDefault();
+    
+    const staffSelect = document.getElementById('staff-select');
+    const selectedOption = staffSelect.options[staffSelect.selectedIndex];
+    
+    const data = {
+        staff_id: staffSelect.value,
+        staff_name: selectedOption.text,
+        date: document.getElementById('absence-date').value,
+        notes: document.getElementById('absence-notes').value
+    };
+    
+    try {
+        const response = await fetch('/attendance/absence', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(data)
+        });
+        
+        const result = await response.json();
+        
+        if (result.success) {
+            alert(result.message);
+            closeAbsenceModal();
+            location.reload();
+        } else {
+            alert(result.message);
+        }
+    } catch (error) {
+        alert('حدث خطأ في تسجيل الغياب');
+    }
+}
+
+// Set today's date
+document.addEventListener('DOMContentLoaded', function() {
+    const today = new Date().toISOString().split('T')[0];
+    const dateInput = document.getElementById('absence-date');
+    if (dateInput) {
+        dateInput.value = today;
+    }
+});
+</script>
+{% endblock %}

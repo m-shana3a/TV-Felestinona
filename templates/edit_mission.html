@@ -1,0 +1,181 @@
+{% extends "base.html" %}
+
+{% block title %}تعديل مهمة - نظام القناة{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="page-header">
+        <h1>✏️ تعديل المهمة</h1>
+        <a href="{{ url_for('missions_list') }}" class="btn btn-secondary">← رجوع</a>
+    </div>
+
+    <div class="form-container">
+        <form method="POST" action="{{ url_for('edit_mission', mission_id=mission.id) }}" class="main-form">
+            
+            <div class="form-group">
+                <label for="shoot_type">نوع التصوير *</label>
+                <select id="shoot_type" name="shoot_type" class="form-control" required>
+                    {% for type_key, type_name in shoot_types.items() %}
+                    <option value="{{ type_key }}" {% if mission.shoot_type == type_key %}selected{% endif %}>
+                        {{ type_name }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="program_name">الاسم *</label>
+                <input type="text" id="program_name" name="program_name" class="form-control" required value="{{ mission.program_name }}">
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="date">التاريخ *</label>
+                    <input type="date" id="date" name="date" class="form-control" required value="{{ mission.date }}">
+                </div>
+
+                <div class="form-group">
+                    <label for="time">الوقت *</label>
+                    <input type="time" id="time" name="time" class="form-control" required value="{{ mission.time }}">
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="location">الموقع *</label>
+                    <input type="text" id="location" name="location" class="form-control" required value="{{ mission.location }}">
+                </div>
+
+                <div class="form-group">
+                    <label for="guest">الضيف</label>
+                    <input type="text" id="guest" name="guest" class="form-control" value="{{ mission.guest }}">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="status">الحالة *</label>
+                <select id="status" name="status" class="form-control" required>
+                    <option value="نشطة" {% if mission.status == 'نشطة' %}selected{% endif %}>نشطة</option>
+                    <option value="مكتملة" {% if mission.status == 'مكتملة' %}selected{% endif %}>مكتملة</option>
+                    <option value="ملغية" {% if mission.status == 'ملغية' %}selected{% endif %}>ملغية</option>
+                </select>
+            </div>
+
+            <!-- الطاقم -->
+            <div class="crew-section">
+                <h3>الطاقم</h3>
+                <div class="crew-grid">
+                    <div class="crew-column">
+                        <h4>المصورين</h4>
+                        {% for person in photographers %}
+                        <label class="checkbox-label">
+                            <input type="checkbox" 
+                                   name="photographers" 
+                                   value="{{ person }}"
+                                   {% if mission.photographers and person in mission.photographers %}checked{% endif %}>
+                            {{ person }}
+                        </label>
+                        {% endfor %}
+                    </div>
+
+                    <div class="crew-column">
+                        <h4>الإعداد</h4>
+                        {% for person in editors %}
+                        <label class="checkbox-label">
+                            <input type="checkbox" 
+                                   name="editors" 
+                                   value="{{ person }}"
+                                   {% if mission.editors and person in mission.editors %}checked{% endif %}>
+                            {{ person }}
+                        </label>
+                        {% endfor %}
+                    </div>
+
+                    <div class="crew-column">
+                        <h4>المونتاج</h4>
+                        {% for person in montage_staff %}
+                        <label class="checkbox-label">
+                            <input type="checkbox" 
+                                   name="montage" 
+                                   value="{{ person }}"
+                                   {% if mission.montage and person in mission.montage %}checked{% endif %}>
+                            {{ person }}
+                        </label>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- المعدات -->
+            <div class="equipment-section">
+                <h3>المعدات</h3>
+                
+                <div class="form-group">
+                    <label>الكاميرات</label>
+                    <div class="checkbox-group">
+                        {% for camera in cameras %}
+                        <label class="checkbox-label">
+                            <input type="checkbox" 
+                                   name="cameras" 
+                                   value="{{ camera.code }}"
+                                   {% if mission.cameras and camera.code in mission.cameras %}checked{% endif %}>
+                            {{ camera.name }} ({{ camera.code }})
+                        </label>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>المايكروفونات</label>
+                    <div class="checkbox-group">
+                        {% for mic in mics %}
+                        <label class="checkbox-label">
+                            <input type="checkbox" 
+                                   name="mics" 
+                                   value="{{ mic.code }}"
+                                   {% if mission.mics and mic.code in mission.mics %}checked{% endif %}>
+                            {{ mic.name }} ({{ mic.code }})
+                        </label>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">💾 حفظ التعديلات</button>
+                <a href="{{ url_for('missions_list') }}" class="btn btn-secondary">إلغاء</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+.crew-section, .equipment-section {
+    background: var(--bg-card);
+    padding: 2rem;
+    border-radius: 12px;
+    margin: 2rem 0;
+}
+
+.crew-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.5rem;
+}
+
+.crew-column h4 {
+    margin-bottom: 1rem;
+    color: var(--primary);
+}
+
+.checkbox-label {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem;
+    cursor: pointer;
+}
+</style>
+{% endblock %}

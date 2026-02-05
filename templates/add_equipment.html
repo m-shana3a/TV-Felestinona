@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+
+{% block title %}إضافة معدة - نظام القناة{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="page-header">
+        <h1>➕ إضافة معدة جديدة</h1>
+        <a href="{{ url_for('equipment_list') }}" class="btn btn-secondary">← رجوع</a>
+    </div>
+
+    <div class="form-container">
+        <form method="POST" action="{{ url_for('add_equipment') }}" class="main-form">
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="name">اسم المعدة *</label>
+                    <input type="text" id="name" name="name" class="form-control" required placeholder="مثال: كاميرا سوني">
+                </div>
+
+                <div class="form-group">
+                    <label for="code">رمز المعدة *</label>
+                    <input type="text" id="code" name="code" class="form-control" required placeholder="مثال: CAM-001">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="type">نوع المعدة *</label>
+                <select id="type" name="type" class="form-control" required>
+                    <option value="">-- اختر النوع --</option>
+                    <option value="كاميرا">كاميرا</option>
+                    <option value="ميكروفون">ميكروفون</option>
+                    <option value="إضاءة">إضاءة</option>
+                    <option value="حامل">حامل (ترايبود)</option>
+                    <option value="صوت">معدات صوت</option>
+                    <option value="أخرى">أخرى</option>
+                </select>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">💾 حفظ المعدة</button>
+                <a href="{{ url_for('equipment_list') }}" class="btn btn-secondary">إلغاء</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

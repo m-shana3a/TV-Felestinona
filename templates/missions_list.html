@@ -1,0 +1,306 @@
+{% extends "base.html" %}
+
+{% block title %}المهام - نظام القناة{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="page-header">
+        <h1>📋 جدول المهام</h1>
+        <div class="header-actions">
+            {% if session.user_role in ['admin', 'manager'] %}
+            <a href="{{ url_for('add_mission') }}" class="btn btn-primary">+ إضافة مهمة</a>
+            <button onclick="showExportModal()" class="btn btn-success">📱 نسخ للواتساب</button>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="table-container">
+        <table class="data-table" id="missions-table">
+            <thead>
+                <tr>
+                    <th>النوع</th>
+                    <th>الاسم</th>
+                    <th>التاريخ</th>
+                    <th>الوقت</th>
+                    <th>الموقع</th>
+                    <th>الطاقم</th>
+                    <th>المعدات</th>
+                    <th>الحالة</th>
+                    {% if session.user_role in ['admin', 'manager'] %}
+                    <th>الإجراءات</th>
+                    {% endif %}
+                </tr>
+            </thead>
+            <tbody>
+                {% for mission in missions %}
+                <tr data-mission='{{ mission | tojson }}'>
+                    <td><span class="badge badge-info">{{ mission.shoot_type }}</span></td>
+                    <td><strong>{{ mission.program_name }}</strong></td>
+                    <td>{{ mission.date }}</td>
+                    <td>{{ mission.time }}</td>
+                    <td>{{ mission.location }}</td>
+                    <td>
+                        {% for person in mission.photographers %}
+                        <span class="badge badge-photographer">📷 {{ person }}</span>
+                        {% endfor %}
+                        {% for person in mission.editors %}
+                        <span class="badge badge-editor">✍️ {{ person }}</span>
+                        {% endfor %}
+                        {% for person in mission.montage %}
+                        <span class="badge badge-montage">🎬 {{ person }}</span>
+                        {% endfor %}
+                    </td>
+                    <td>
+                        {% for cam in mission.cameras %}
+                        <span class="badge badge-equipment">🎥 {{ cam }}</span>
+                        {% endfor %}
+                        {% for mic in mission.mics %}
+                        <span class="badge badge-equipment">🎤 {{ mic }}</span>
+                        {% endfor %}
+                    </td>
+                    <td><span class="status-badge status-{{ mission.status }}">{{ mission.status }}</span></td>
+                    {% if session.user_role in ['admin', 'manager'] %}
+                    <td>
+                        <div class="action-buttons">
+                            <a href="{{ url_for('edit_mission', mission_id=mission.id) }}" class="btn-icon btn-edit" title="تعديل">✏️</a>
+                            <button onclick="copySingleMission(this)" class="btn-icon btn-copy" title="نسخ للواتساب">📋</button>
+                            <form method="POST" action="{{ url_for('delete_mission', mission_id=mission.id) }}" style="display:inline;" onsubmit="return confirm('حذف المهمة؟');">
+                                <button type="submit" class="btn-icon btn-delete">🗑️</button>
+                            </form>
+                        </div>
+                    </td>
+                    {% endif %}
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="9" class="text-center">لا توجد مهام</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Modal نسخ للواتساب -->
+<div id="exportModal" class="modal" style="display:none;">
+    <div class="modal-content">
+        <h2>📱 نسخ المهام للواتساب</h2>
+        
+        <div class="export-options">
+            <button onclick="exportByDate()" class="export-btn">
+                📅 نسخ مهام يوم معين
+            </button>
+            <button onclick="closeModal()" class="export-btn export-btn-secondary">
+                ❌ إلغاء
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Modal اختيار التاريخ -->
+<div id="dateModal" class="modal" style="display:none;">
+    <div class="modal-content">
+        <h2>اختر التاريخ</h2>
+        <input type="date" id="exportDate" class="form-control" style="margin: 1rem 0;">
+        <div class="export-options">
+            <button onclick="exportSelectedDate()" class="export-btn">نسخ</button>
+            <button onclick="closeDateModal()" class="export-btn export-btn-secondary">إلغاء</button>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_css %}
+<style>
+.header-actions {
+    display: flex;
+    gap: 1rem;
+}
+
+.btn-success {
+    background: #10b981;
+    color: white;
+}
+
+.badge-photographer {
+    background: rgba(59, 130, 246, 0.2);
+    color: #60a5fa;
+}
+
+.badge-editor {
+    background: rgba(168, 85, 247, 0.2);
+    color: #c084fc;
+}
+
+.badge-montage {
+    background: rgba(251, 146, 60, 0.2);
+    color: #fb923c;
+}
+
+.badge-equipment {
+    background: rgba(34, 197, 94, 0.2);
+    color: #4ade80;
+}
+
+.modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.8);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 9999;
+}
+
+.modal-content {
+    background: var(--bg-card);
+    padding: 2rem;
+    border-radius: 16px;
+    min-width: 400px;
+    text-align: center;
+}
+
+.modal-content h2 {
+    margin-bottom: 1.5rem;
+    color: var(--text-light);
+}
+
+.export-options {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.export-btn {
+    padding: 1rem;
+    border: none;
+    border-radius: 10px;
+    background: var(--primary);
+    color: white;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: all 0.3s;
+}
+
+.export-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(59, 130, 246, 0.4);
+}
+
+.export-btn-secondary {
+    background: var(--bg-dark);
+}
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const allMissions = {{ missions | tojson }};
+
+function showExportModal() {
+    document.getElementById('exportModal').style.display = 'flex';
+}
+
+function closeModal() {
+    document.getElementById('exportModal').style.display = 'none';
+}
+
+function exportByDate() {
+    closeModal();
+    document.getElementById('dateModal').style.display = 'flex';
+}
+
+function closeDateModal() {
+    document.getElementById('dateModal').style.display = 'none';
+}
+
+function exportSelectedDate() {
+    const date = document.getElementById('exportDate').value;
+    
+    if (!date) {
+        alert('الرجاء اختيار تاريخ');
+        return;
+    }
+    
+    const filtered = allMissions.filter(m => m.date === date && m.status === 'نشطة');
+    
+    if (filtered.length === 0) {
+        alert('لا توجد مهام في هذا التاريخ');
+        return;
+    }
+    
+    // ترتيب حسب الوقت
+    filtered.sort((a, b) => a.time.localeCompare(b.time));
+    
+    const text = formatMissionsForWhatsApp(filtered, date);
+    copyToClipboard(text);
+    
+    closeDateModal();
+}
+
+function copySingleMission(btn) {
+    const row = btn.closest('tr');
+    const mission = JSON.parse(row.dataset.mission);
+    const text = formatMissionsForWhatsApp([mission], mission.date);
+    copyToClipboard(text);
+}
+
+function formatMissionsForWhatsApp(missions, date) {
+    let text = `📋 *مهام يوم ${date}*\n`;
+    text += '━━━━━━━━━━━━━━━━\n\n';
+    
+    missions.forEach((m, i) => {
+        text += `*${i + 1}. ${m.program_name}*\n`;
+        text += `⏰ ${m.time} | 📍 ${m.location}\n`;
+        
+        if (m.guest) {
+            text += `👤 الضيف: ${m.guest}\n`;
+        }
+        
+        text += '\n*الطاقم:*\n';
+        
+        if (m.photographers && m.photographers.length > 0) {
+            text += `📷 ${m.photographers.join(', ')}\n`;
+        }
+        
+        if (m.editors && m.editors.length > 0) {
+            text += `✍️ ${m.editors.join(', ')}\n`;
+        }
+        
+        if (m.montage && m.montage.length > 0) {
+            text += `🎬 ${m.montage.join(', ')}\n`;
+        }
+        
+        if ((m.cameras && m.cameras.length > 0) || (m.mics && m.mics.length > 0)) {
+            text += '\n*المعدات:*\n';
+            
+            if (m.cameras && m.cameras.length > 0) {
+                text += `🎥 ${m.cameras.join(', ')}\n`;
+            }
+            
+            if (m.mics && m.mics.length > 0) {
+                text += `🎤 ${m.mics.join(', ')}\n`;
+            }
+        }
+        
+        text += '\n━━━━━━━━━━━━━━━━\n\n';
+    });
+    
+    return text;
+}
+
+function copyToClipboard(text) {
+    navigator.clipboard.writeText(text).then(() => {
+        alert('✅ تم النسخ! الصقها في الواتساب');
+    }).catch(() => {
+        const popup = window.open('', 'WhatsApp', 'width=500,height=600');
+        popup.document.write('<pre style="font-family: Arial; direction: rtl; padding: 20px; white-space: pre-wrap;">' + text + '</pre>');
+        popup.document.write('<button onclick="navigator.clipboard.writeText(document.querySelector(\'pre\').textContent); alert(\'تم النسخ!\');" style="margin: 20px; padding: 10px 20px; font-size: 16px;">نسخ</button>');
+    });
+}
+</script>
+{% endblock %}

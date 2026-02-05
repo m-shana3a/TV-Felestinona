@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+
+{% block title %}تعديل موظف - نظام القناة{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="page-header">
+        <h1>✏️ تعديل بيانات الموظف</h1>
+        <a href="{{ url_for('staff_list') }}" class="btn btn-secondary">← رجوع</a>
+    </div>
+
+    <div class="form-container">
+        <form method="POST" action="{{ url_for('edit_staff', staff_id=staff.id) }}" class="main-form">
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="name">الاسم الكامل *</label>
+                    <input type="text" 
+                           id="name" 
+                           name="name" 
+                           class="form-control" 
+                           required 
+                           value="{{ staff.name }}">
+                </div>
+
+                <div class="form-group">
+                    <label for="phone">رقم الهاتف</label>
+                    <input type="tel" 
+                           id="phone" 
+                           name="phone" 
+                           class="form-control" 
+                           value="{{ staff.phone }}">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>الأدوار الوظيفية * (يمكن اختيار أكثر من دور)</label>
+                <div class="checkbox-group">
+                    {% for role_key, role_name in roles.items() %}
+                    <label class="checkbox-label">
+                        <input type="checkbox" 
+                               name="roles" 
+                               value="{{ role_key }}"
+                               {% if role_key in staff.get('roles', [staff.role]) %}checked{% endif %}>
+                        {{ role_name }}
+                    </label>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="status">الحالة *</label>
+                    <select id="status" name="status" class="form-control" required>
+                        <option value="نشط" {% if staff.status == 'نشط' %}selected{% endif %}>نشط</option>
+                        <option value="إجازة" {% if staff.status == 'إجازة' %}selected{% endif %}>إجازة</option>
+                        <option value="موقوف" {% if staff.status == 'موقوف' %}selected{% endif %}>موقوف</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="new_password">كلمة مرور جديدة (اختياري)</label>
+                    <input type="text" 
+                           id="new_password" 
+                           name="new_password" 
+                           class="form-control" 
+                           placeholder="اتركه فارغاً لعدم التغيير">
+                    <small class="form-text">كلمة المرور الحالية: {{ staff.password }}</small>
+                </div>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">💾 حفظ التعديلات</button>
+                <a href="{{ url_for('staff_list') }}" class="btn btn-secondary">إلغاء</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

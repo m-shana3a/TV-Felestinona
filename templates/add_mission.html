@@ -1,0 +1,369 @@
+{% extends "base.html" %}
+
+{% block title %}إضافة مهمة - نظام القناة{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="page-header">
+        <h1>➕ إضافة مهمة جديدة</h1>
+        <a href="{{ url_for('missions_list') }}" class="btn btn-secondary">← رجوع</a>
+    </div>
+
+    <div class="form-container">
+        <form method="POST" action="{{ url_for('add_mission') }}" class="main-form" id="mission-form">
+            
+            <!-- نوع التصوير -->
+            <div class="form-group">
+                <label for="shoot_type">نوع التصوير *</label>
+                <select id="shoot_type" name="shoot_type" class="form-control" required>
+                    <option value="">-- اختر النوع --</option>
+                    {% for type_key, type_name in shoot_types.items() %}
+                    <option value="{{ type_key }}">{{ type_name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <!-- اسم البرنامج/التقرير/الريل -->
+            <div class="form-group">
+                <label for="program_name">الاسم *</label>
+                <input type="text" 
+                       id="program_name" 
+                       name="program_name" 
+                       class="form-control" 
+                       required 
+                       placeholder="اسم البرنامج أو التقرير أو الريل">
+                <small class="form-text">يمكنك تحميل آخر تصوير بالضغط على الزر بعد كتابة الاسم</small>
+                <button type="button" onclick="loadProgramHistory()" class="btn btn-secondary" style="margin-top: 0.5rem;">📥 تحميل آخر تصوير</button>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="date">التاريخ *</label>
+                    <input type="date" id="date" name="date" class="form-control" required onchange="checkAllAvailability()">
+                </div>
+
+                <div class="form-group">
+                    <label for="time">الوقت *</label>
+                    <input type="time" id="time" name="time" class="form-control" required>
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="location">الموقع *</label>
+                    <input type="text" id="location" name="location" class="form-control" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="guest">الضيف</label>
+                    <input type="text" id="guest" name="guest" class="form-control">
+                </div>
+            </div>
+
+            <!-- الطاقم بثلاث أعمدة -->
+            <div class="crew-section">
+                <h3>الطاقم المكلف</h3>
+                <div class="crew-grid">
+                    <!-- المصورين -->
+                    <div class="crew-column">
+                        <h4>📷 المصورين</h4>
+                        <div class="crew-list">
+                            {% for person in photographers %}
+                            <label class="crew-item" data-name="{{ person }}">
+                                <input type="checkbox" name="photographers" value="{{ person }}">
+                                <span class="crew-name">{{ person }}</span>
+                                <span class="busy-badge" style="display:none;">⚠️ مشغول</span>
+                            </label>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <!-- الإعداد -->
+                    <div class="crew-column">
+                        <h4>✍️ الإعداد</h4>
+                        <div class="crew-list">
+                            {% for person in editors %}
+                            <label class="crew-item" data-name="{{ person }}">
+                                <input type="checkbox" name="editors" value="{{ person }}">
+                                <span class="crew-name">{{ person }}</span>
+                                <span class="busy-badge" style="display:none;">⚠️ مشغول</span>
+                            </label>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <!-- المونتاج -->
+                    <div class="crew-column">
+                        <h4>🎬 المونتاج</h4>
+                        <div class="crew-list">
+                            {% for person in montage_staff %}
+                            <label class="crew-item" data-name="{{ person }}">
+                                <input type="checkbox" name="montage" value="{{ person }}">
+                                <span class="crew-name">{{ person }}</span>
+                                <span class="busy-badge" style="display:none;">⚠️ مشغول</span>
+                            </label>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- المعدات -->
+            <div class="equipment-section">
+                <h3>المعدات</h3>
+                
+                <!-- الكاميرات -->
+                <div class="form-group">
+                    <label>الكاميرات *</label>
+                    <div class="checkbox-group">
+                        {% for camera in cameras %}
+                        <label class="checkbox-label equipment-item" data-code="{{ camera.code }}">
+                            <input type="checkbox" name="cameras" value="{{ camera.code }}">
+                            <span>{{ camera.name }} ({{ camera.code }})</span>
+                            <span class="busy-badge" style="display:none;">⚠️</span>
+                        </label>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <!-- المايكروفونات -->
+                <div class="form-group">
+                    <label>المايكروفونات *</label>
+                    <div class="checkbox-group">
+                        {% for mic in mics %}
+                        <label class="checkbox-label equipment-item" data-code="{{ mic.code }}">
+                            <input type="checkbox" name="mics" value="{{ mic.code }}">
+                            <span>{{ mic.name }} ({{ mic.code }})</span>
+                            <span class="busy-badge" style="display:none;">⚠️</span>
+                        </label>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">💾 حفظ المهمة</button>
+                <a href="{{ url_for('missions_list') }}" class="btn btn-secondary">إلغاء</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+.crew-section, .equipment-section {
+    background: var(--bg-card);
+    padding: 2rem;
+    border-radius: 12px;
+    margin: 2rem 0;
+}
+
+.crew-section h3, .equipment-section h3 {
+    margin-bottom: 1.5rem;
+    color: var(--text-light);
+}
+
+.crew-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.5rem;
+}
+
+.crew-column h4 {
+    margin-bottom: 1rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 2px solid var(--border);
+    color: var(--primary);
+}
+
+.crew-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.crew-item, .equipment-item {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.75rem;
+    background: var(--bg-dark);
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.3s;
+    position: relative;
+}
+
+.crew-item:hover, .equipment-item:hover {
+    background: rgba(59, 130, 246, 0.1);
+}
+
+.crew-item input[type="checkbox"], .equipment-item input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    cursor: pointer;
+}
+
+.crew-name {
+    flex: 1;
+}
+
+.busy-badge {
+    color: var(--warning);
+    font-size: 0.9rem;
+    font-weight: 600;
+    background: rgba(251, 191, 36, 0.1);
+    padding: 0.25rem 0.5rem;
+    border-radius: 4px;
+}
+
+.crew-item.busy, .equipment-item.busy {
+    background: rgba(239, 68, 68, 0.05);
+    border: 1px solid rgba(239, 68, 68, 0.2);
+}
+
+@media (max-width: 768px) {
+    .crew-grid {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+let busyItems = {};
+
+// تحميل آخر تصوير للبرنامج - بس لما المستخدم يطلبه
+async function loadProgramHistory() {
+    const programName = document.getElementById('program_name').value.trim();
+    if (!programName) {
+        alert('الرجاء كتابة اسم البرنامج أولاً');
+        return;
+    }
+    
+    try {
+        const response = await fetch(`/api/program-history/${encodeURIComponent(programName)}`);
+        const result = await response.json();
+        
+        if (result.success && result.data) {
+            const data = result.data;
+            
+            // مسح كل التحديدات الحالية أولاً
+            document.querySelectorAll('input[type="checkbox"]').forEach(cb => cb.checked = false);
+            
+            // تحديد المصورين
+            if (data.last_photographers) {
+                data.last_photographers.forEach(name => {
+                    const checkbox = document.querySelector(`input[name="photographers"][value="${name}"]`);
+                    if (checkbox) checkbox.checked = true;
+                });
+            }
+            
+            // تحديد المعدين
+            if (data.last_editors) {
+                data.last_editors.forEach(name => {
+                    const checkbox = document.querySelector(`input[name="editors"][value="${name}"]`);
+                    if (checkbox) checkbox.checked = true;
+                });
+            }
+            
+            // تحديد المونتاج
+            if (data.last_montage) {
+                data.last_montage.forEach(name => {
+                    const checkbox = document.querySelector(`input[name="montage"][value="${name}"]`);
+                    if (checkbox) checkbox.checked = true;
+                });
+            }
+            
+            // تحديد الكاميرات
+            if (data.last_cameras) {
+                data.last_cameras.forEach(name => {
+                    const checkbox = document.querySelector(`input[name="cameras"][value="${name}"]`);
+                    if (checkbox) checkbox.checked = true;
+                });
+            }
+            
+            // تحديد المايكات
+            if (data.last_mics) {
+                data.last_mics.forEach(name => {
+                    const checkbox = document.querySelector(`input[name="mics"][value="${name}"]`);
+                    if (checkbox) checkbox.checked = true;
+                });
+            }
+            
+            alert('✅ تم تحميل بيانات آخر تصوير');
+            await checkAllAvailability();
+        } else {
+            alert('لا يوجد سجل سابق لهذا البرنامج');
+        }
+    } catch (error) {
+        console.error('Error loading program history:', error);
+        alert('خطأ في تحميل البيانات');
+    }
+}
+
+// التحقق من كل العناصر دفعة واحدة
+async function checkAllAvailability() {
+    const date = document.getElementById('date').value;
+    if (!date) {
+        // إذا ما في تاريخ، امسح كل العلامات
+        document.querySelectorAll('.crew-item, .equipment-item').forEach(item => {
+            const badge = item.querySelector('.busy-badge');
+            if (badge) {
+                badge.style.display = 'none';
+                item.classList.remove('busy');
+            }
+        });
+        return;
+    }
+    
+    try {
+        const response = await fetch('/api/check-all-availability', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({date: date})
+        });
+        
+        const result = await response.json();
+        
+        if (result.success) {
+            busyItems = result.busy_items;
+            
+            // تحديث الموظفين
+            document.querySelectorAll('.crew-item').forEach(item => {
+                const name = item.dataset.name;
+                const badge = item.querySelector('.busy-badge');
+                
+                if (busyItems[name]) {
+                    badge.style.display = 'inline';
+                    badge.title = busyItems[name];
+                    item.classList.add('busy');
+                } else {
+                    badge.style.display = 'none';
+                    item.classList.remove('busy');
+                }
+            });
+            
+            // تحديث المعدات
+            document.querySelectorAll('.equipment-item').forEach(item => {
+                const code = item.dataset.code;
+                const badge = item.querySelector('.busy-badge');
+                
+                if (busyItems[code]) {
+                    badge.style.display = 'inline';
+                    badge.title = busyItems[code];
+                    item.classList.add('busy');
+                } else {
+                    badge.style.display = 'none';
+                    item.classList.remove('busy');
+                }
+            });
+        }
+    } catch (error) {
+        console.error('Error checking availability:', error);
+    }
+}
+</script>
+{% endblock %}

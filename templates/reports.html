@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+
+{% block title %}التقارير - نظام القناة{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="page-header">
+        <h1>📊 التقارير والإحصائيات</h1>
+    </div>
+
+    <div class="reports-grid">
+        <div class="report-card">
+            <h2>📋 الموظفين حسب الدور</h2>
+            <div class="report-content">
+                {% for role_key, count in stats.staff_by_role.items() %}
+                <div class="report-item">
+                    <span class="badge badge-{{ role_key }}">{{ roles.get(role_key, role_key) }}</span>
+                    <span class="report-value">{{ count }}</span>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="report-card">
+            <h2>📌 المهام حسب الحالة</h2>
+            <div class="report-content">
+                {% for status, count in stats.missions_by_status.items() %}
+                <div class="report-item">
+                    <span>{{ status }}</span>
+                    <span class="report-value">{{ count }}</span>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="report-card">
+            <h2>✅ الحضور اليوم</h2>
+            <div class="report-content">
+                <div class="report-big-number">
+                    {{ stats.present_today or 0 }}
+                    <small>موظف</small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+.reports-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 2rem;
+    margin-top: 2rem;
+}
+
+.report-card {
+    background: var(--bg-card);
+    border-radius: 16px;
+    padding: 2rem;
+    border: 1px solid var(--border);
+}
+
+.report-card h2 {
+    font-size: 1.3rem;
+    margin-bottom: 1.5rem;
+    color: var(--text-light);
+}
+
+.report-content {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.report-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.75rem;
+    background: var(--bg-dark);
+    border-radius: 8px;
+}
+
+.report-value {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--primary);
+}
+
+.report-big-number {
+    text-align: center;
+    font-size: 4rem;
+    font-weight: 700;
+    color: var(--success);
+}
+
+.report-big-number small {
+    display: block;
+    font-size: 1rem;
+    color: var(--text-muted);
+    margin-top: 0.5rem;
+}
+</style>
+{% endblock %}
